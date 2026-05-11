@@ -5,29 +5,22 @@ class Disconnect(commands.Cog):
         self.bot = bot
 
     @commands.command()
-    async def discconnect(self, ctx, *, text):
-        await ctx.send(text)
+    async def disconnect(self, ctx):
         if ctx.guild is None:
             await ctx.send("This only works in a server.")
             return
 
-        if ctx.author.voice is None or ctx.author.voice.channel is None:
-            await ctx.send("You are not in a voice channel.")
+        if ctx.voice_client is None:
+            await ctx.send("Not connected to voice.")
             return
 
-        channel = ctx.author.voice.channel
-
         try:
-            if ctx.voice_client is not None:
-                await ctx.voice_client.move_to(channel)
-                await ctx.send(f"Moved to {channel.name}")
-            else:
-                vc = await channel.connect()
-                await ctx.send(f"Joined {channel.name}")
-                print("connected:", vc, "guild vc:", ctx.guild.voice_client)
+            channel_name = ctx.voice_client.channel.name
+            await ctx.voice_client.disconnect()
+            await ctx.send(f"Disconnected from {channel_name}")
         except Exception as e:
-            await ctx.send(f"Join failed: {type(e).__name__}: {e}")
-            print(f"Join failed: {type(e).__name__}: {e}")
+            await ctx.send(f"Disconnect failed: {type(e).__name__}: {e}")
+            print(f"Disconnect failed: {type(e).__name__}: {e}")
 
 async def setup(bot):
     await bot.add_cog(Disconnect(bot))

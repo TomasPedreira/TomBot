@@ -19,7 +19,7 @@ class Connect(commands.Cog):
         try:
             if ctx.voice_client is not None:
                 await ctx.send(f"Moved to {channel.name}")
-                await ctx.voice_client.move_to("test")
+                await ctx.voice_client.move_to(channel)
             else:
                 vc = await channel.connect()
                 await ctx.send(f"Joined {channel.name}")

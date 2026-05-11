@@ -12,6 +12,13 @@ intents.message_content = True
 
 bot = commands.Bot(command_prefix="!", intents=intents)
 
+INITIAL_EXTENSIONS = (
+    "cogs.ping",
+    "cogs.connect",
+    "cogs.disconnect",
+    "cogs.play",
+)
+
 @bot.event
 async def on_ready():
     print(f"Logged in as {bot.user}")
@@ -44,7 +51,12 @@ async def unload(ctx, extension):
         await ctx.send(f"Unload failed: {e}")
 
 async def main():
+    if not TOKEN:
+        raise RuntimeError("DISCORD_TOKEN is not set. Create a .env file with DISCORD_TOKEN=your_bot_token.")
+
     async with bot:
+        for extension in INITIAL_EXTENSIONS:
+            await bot.load_extension(extension)
         await bot.start(TOKEN)
 
 asyncio.run(main())
